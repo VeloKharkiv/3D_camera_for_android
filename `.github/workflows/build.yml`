@@ -1,15 +1,33 @@
+```yaml
 name: Build Android
+
 on: [push]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      
+      - name: Set up JDK
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
       - uses: dtolnay/rust-toolchain@stable
       - run: rustup target add aarch64-linux-android
-      - run: cargo build --target aarch64-linux-android
-- name: Upload Artifact
+      - run: cargo build --target aarch64-linux-android --release
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: librust_camera
-          path: target/aarch64-linux-android/release/*.so
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+```
