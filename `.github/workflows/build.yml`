@@ -1,0 +1,10 @@
+name: Build Android
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup target add aarch64-linux-android
+      - run: cargo build --target aarch64-linux-android
