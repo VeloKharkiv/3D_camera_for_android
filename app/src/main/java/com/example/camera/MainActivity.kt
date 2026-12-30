@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.google.ar.core.ArCoreApk
+import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Config
 import com.google.ar.core.Session
 import com.google.ar.core.exceptions.UnavailableException
@@ -26,6 +27,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var surfaceView: GLSurfaceView
     private lateinit var renderer: ArCameraRenderer
     private lateinit var statusText: TextView
+    private lateinit var helpText: TextView
     private lateinit var scanButton: Button
     private lateinit var shareButton: Button
     private var arSession: Session? = null
@@ -110,6 +112,14 @@ class MainActivity : AppCompatActivity() {
             setPadding(20, 16, 20, 16)
             setBackgroundColor(0xaa000000.toInt())
         }
+        helpText = TextView(this).apply {
+            text = "1. Нажмите «Начать сканирование».\n" +
+                "2. Медленно обойдите объект, не убирая его из кадра.\n" +
+                "3. Нажмите «Завершить» и поделитесь готовым GLB."
+            textSize = 14f
+            setTextColor(0xffffffff.toInt())
+            setPadding(16, 8, 16, 8)
+        }
         scanButton = Button(this).apply {
             text = "Начать сканирование"
             isEnabled = false
@@ -133,6 +143,7 @@ class MainActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { bottomMargin = 8 }
             )
+            addView(helpText)
             addView(scanButton)
             addView(shareButton)
         }
@@ -171,11 +182,20 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val newSession = Session(this)
-                if (!newSession.isDepthModeSupported(Config.DepthMode.AUTOMATIC)) {
+                val depthConfig = newSession.getSupportedCameraConfigs(
+                    CameraConfigFilter(newSession)
+                ).sortedByDescending { cameraConfig ->
+                    cameraConfig.imageSize.width.toLong() * cameraConfig.imageSize.height
+                }.firstOrNull { cameraConfig ->
+                    newSession.cameraConfig = cameraConfig
+                    newSession.isDepthModeSupported(Config.DepthMode.AUTOMATIC)
+                }
+                if (depthConfig == null) {
                     newSession.close()
                     statusText.text = "На этом телефоне ARCore Depth не поддерживается."
                     return
                 }
+                newSession.cameraConfig = depthConfig
                 newSession.configure(
                     Config(newSession).apply {
                         depthMode = Config.DepthMode.AUTOMATIC
@@ -185,7 +205,12 @@ class MainActivity : AppCompatActivity() {
                 renderer.setSession(newSession)
             }
             arSession?.resume()
-            statusText.text = "Наведите камеру на объект и медленно обойдите его."
+            val resolution = arSession?.cameraConfig?.imageSize
+            statusText.text = if (resolution == null) {
+                "Наведите камеру на объект и медленно обойдите его."
+            } else {
+                "Камера ${resolution.width}×${resolution.height}. Медленно обойдите объект."
+            }
             scanButton.isEnabled = true
         } catch (error: UnavailableException) {
             statusText.text = "ARCore недоступен: ${error.message ?: error.javaClass.simpleName}"

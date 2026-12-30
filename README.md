@@ -1,19 +1,32 @@
-# 3D_camera_for_android
+# 3D Camera
 
-## 3D scan
+Приложение использует поток камеры и глубину ARCore Depth, чтобы собрать
+текстурированную 3D-сетку и сохранить её в формате GLB. Перед запуском выбирается
+камера с наибольшим разрешением среди конфигураций, поддерживающих Depth.
+Сканирование доступно на устройствах с поддержкой ARCore Depth.
 
-The app uses ARCore's automatic depth mode to capture textured depth frames while
-the user moves around an object. It combines the captured frames into a textured
-GLB mesh and saves it in the app's Downloads folder; the file can be shared from
-the app. Scanning requires a phone supported by ARCore Depth.
+## Как пользоваться
 
-## Build a debug APK
+1. Установите или обновите Google Play Services for AR, если приложение попросит.
+2. Разрешите доступ к камере и поставьте объект в кадр.
+3. Нажмите **Начать сканирование** и медленно обойдите объект, не закрывая его
+   рукой и не допуская смаза. Держите камеру примерно в 15 см — 4 м от поверхности.
+4. Нажмите **Завершить и создать GLB**. Приложение обработает собранные кадры.
+5. Когда появится кнопка **Поделиться GLB**, отправьте модель в приложение для
+   просмотра 3D или сохраните её.
 
-Install JDK 17, Android SDK platform 34, Android build-tools 34.0.0, and the
-Android SDK command-line tools. Then run:
+Модель создаётся из кадров с данными глубины; отдельный MP4-файл не сохраняется.
+Результат находится во внутренней папке Downloads приложения и передаётся через
+системное меню «Поделиться». Прозрачные, блестящие и однотонные поверхности могут
+давать неполную сетку.
+
+## Сборка APK
+
+Нужны JDK 17, Android SDK platform 34, Android build-tools 34.0.0 и Android SDK
+command-line tools. Запустите:
 
 ```sh
 ./gradlew assembleDebug
 ```
 
-The APK is created at `app/build/outputs/apk/debug/app-debug.apk`.
+APK появится в `app/build/outputs/apk/debug/app-debug.apk`.
