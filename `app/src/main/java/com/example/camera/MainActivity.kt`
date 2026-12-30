@@ -1,4 +1,4 @@
-```kotlin
+kotlin
 package com.example.camera
 
 import android.Manifest
@@ -89,4 +89,4 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
-```
+
