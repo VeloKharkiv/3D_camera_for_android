@@ -8,3 +8,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: rustup target add aarch64-linux-android
       - run: cargo build --target aarch64-linux-android
+- name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: librust_camera
+          path: target/aarch64-linux-android/release/*.so
