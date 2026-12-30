@@ -1,0 +1,4 @@
+```toml
+[build]
+target = "aarch64-linux-android"
+```
