@@ -1,4 +1,14 @@
+```rust
+use jni::JNIEnv;
+use jni::objects::JClass;
+use jni::sys::jstring;
+
 #[no_mangle]
-pub extern "C" fn hello_from_rust() {
-    // В будущем тут будет код сканера
+pub extern "C" fn Java_com_example_camera_MainActivity_stringFromJNI(
+    mut env: JNIEnv,
+    _class: JClass,
+) -> jstring {
+    let output = env.new_string("Hello from Rust!").expect("Couldn't create java string!");
+    output.into_raw()
 }
+```
