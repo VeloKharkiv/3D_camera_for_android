@@ -244,7 +244,7 @@ class MainActivity : AppCompatActivity() {
         val file = lastScan ?: return
         val uri = FileProvider.getUriForFile(
             this,
-            "${BuildConfig.APPLICATION_ID}.fileprovider",
+            "$packageName.fileprovider",
             file
         )
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
