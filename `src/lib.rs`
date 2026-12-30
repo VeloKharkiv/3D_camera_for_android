@@ -7,5 +7,15 @@ pub extern "C" fn Java_com_example_camera_MainActivity_processFrame(
     _class: JClass,
     input: JByteArray,
 ) {
-    let _data = env.convert_byte_array(input).expect("Failed to read bytes");
+    let data = match env.convert_byte_array(input) {
+        Ok(bytes) => bytes,
+        Err(e) => {
+            eprintln!("Failed to read byte array: {:?}", e);
+            return;
+        }
+    };
+
+    // Здесь будет логика обработки кадров для 3D-сканирования
+    // Пока просто фиксируем получение кадра нужного размера
+    let _frame_size = data.len();
 }
