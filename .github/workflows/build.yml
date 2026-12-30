@@ -19,9 +19,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: dtolnay/rust-toolchain@stable
-      - run: rustup target add aarch64-linux-android
-
       - name: Add Android SDK tools to PATH
         run: |
           sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -38,7 +35,7 @@ jobs:
         run: yes | sdkmanager --licenses
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125"
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Build APK
         run: ./gradlew assembleDebug
