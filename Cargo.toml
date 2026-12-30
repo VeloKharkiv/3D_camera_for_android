@@ -1,3 +1,4 @@
+```toml
 [package]
 name = "camera_sdk"
 version = "0.1.0"
@@ -5,3 +6,7 @@ edition = "2021"
 
 [lib]
 crate-type = ["cdylib"]
+
+[dependencies]
+jni = { version = "0.21", default-features = false, features = ["invocation"] }
+```
